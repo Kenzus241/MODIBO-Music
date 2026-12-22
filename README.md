@@ -4,13 +4,13 @@
 [![discord.py](https://img.shields.io/badge/discord.py-2.7+-5865F2.svg)](https://discordpy.readthedocs.io/)
 [![Linting: ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
-## 📖 Résumé du projet
+## Résumé du projet
 
 **MODIBO** est un bot musical Discord en Python permettant de rechercher et diffuser de l'audio YouTube en salon vocal via des commandes slash, avec un HUD interactif moderne (**Discord Components V2**) et une file d'attente par serveur.
 
-## ✨ Fonctionnalités
+## Fonctionnalités
 
-* **Streaming audio optimisé** : extraction via `yt-dlp` en flux direct vers `ffmpeg` avec pré-tampon PCM en arrière-plan (`BufferedAudioSource`) pour éviter les micro-coupures.
+* **Streaming audio optimisé** : extraction via `yt-dlp` en flux direct vers `ffmpeg`, normalisation dynamique du volume cible à -14 LUFS avec plafond de crête à -1,5 dBTP, et pré-tampon PCM en arrière-plan (`BufferedAudioSource`) pour éviter les micro-coupures.
 * **HUD moderne (Components V2)** :
   * Miniature YouTube, lien cliquable, durée et demandeur.
   * **Barre de progression actualisée en temps réel** (toutes les 5 secondes).
@@ -18,7 +18,7 @@
   * **Boutons interactifs persistants** : `Pause/Reprendre`, `Skip`, `Stop`, `Like`, `Boucle`, `Vol -`, `Vol +`, `File`.
 * **Contrôle complet** : file d'attente, mode boucle, volume réglable (0 % à 150 %), déconnexion automatique après 6 minutes d'inactivité.
 
-## 🛠️ Stack technique
+## Stack technique
 
 * **Langage** : Python 3.10+
 * **Bot Discord** : `discord.py` (>= 2.7.1)
@@ -26,7 +26,7 @@
 * **Configuration** : `python-dotenv`
 * **Qualité du code** : `ruff`
 
-## 📁 Structure du répertoire
+## Structure du répertoire
 
 | Fichier | Rôle |
 | :--- | :--- |
@@ -38,7 +38,7 @@
 | `requirements.txt` | Dépendances Python du projet |
 | `README.md` | Documentation du projet |
 
-## 🎵 Commandes Slash
+## Commandes Slash
 
 | Commande | Description |
 | :--- | :--- |
@@ -52,7 +52,7 @@
 | `/skip` | Passe à la musique suivante |
 | `/stop` | Arrête la musique, vide la file et déconnecte le bot |
 
-## 🚀 Installation et utilisation
+## Installation et utilisation
 
 ### 1. Prérequis
 
@@ -66,6 +66,7 @@ Cloner le dépôt et installer les dépendances :
 git clone <your-repo-url>
 cd MODIBO-Music
 pip install -r requirements.txt
+sudo apt install -y ffmpeg
 ```
 
 ### 2. Configuration

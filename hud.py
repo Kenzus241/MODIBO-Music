@@ -53,7 +53,7 @@ def build_added_to_queue_embed(musique: dict, position: int, guild_id: int) -> d
     duree = int(musique.get('duree') or 0)
     track_url = musique.get('webpage_url') or musique['url']
     embed = discord.Embed(
-        title="✅ Ajouté à la file d'attente",
+        title="Ajouté à la file d'attente",
         description=f"**[{musique['titre']}]({track_url})**",
         color=discord.Color.green(),
     )
@@ -77,7 +77,7 @@ def build_queue_embed(guild_id: int, include_current: bool = False) -> discord.E
     if current:
         track_url = current.get('webpage_url') or current['url']
         embed.add_field(
-            name="🎵 En cours",
+            name="En cours",
             value=f"**[{current['titre']}]({track_url})** - `{format_duration(current.get('duree', 0))}`",
             inline=False,
         )
@@ -86,7 +86,7 @@ def build_queue_embed(guild_id: int, include_current: bool = False) -> discord.E
         embed.description = "Aucune musique dans la file d'attente."
         return embed
 
-    embed.title = "📜 File d'attente"
+    embed.title = "File d'attente"
     lines = []
     max_items = 10
     for idx, track in enumerate(queue[:max_items], start=1):
@@ -110,7 +110,7 @@ def build_queue_text(guild_id: int) -> str:
     if not queue:
         return "Aucune musique dans la file d'attente."
 
-    lines = ["**📜 File d'attente**"]
+    lines = ["**File d'attente**"]
     max_items = 10
     for idx, track in enumerate(queue[:max_items], start=1):
         track_url = track.get('webpage_url') or track['url']

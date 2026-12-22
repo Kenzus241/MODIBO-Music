@@ -29,7 +29,7 @@ YDL_OPTIONS = {
 
 FFMPEG_OPTIONS = {
     'before_options': '-thread_queue_size 1024',
-    'options': '-vn',
+    'options': '-vn -af loudnorm=I=-14:TP=-1.5:LRA=11:linear=false',
 }
 
 HUD_COLOR = discord.Color(0x00A8FC)

@@ -105,6 +105,12 @@ async def on_ready() -> None:
         syncro = await bot.tree.sync(guild=MY_GUILD)
         commandes = ', '.join(command.name for command in bot.tree.get_commands(guild=MY_GUILD))
         print(f"Commandes chargées localement : {commandes}")
+        serveur_cible = MY_GUILD.id if MY_GUILD else "global"
+        serveur_connecte = bool(MY_GUILD and bot.get_guild(MY_GUILD.id))
+        print(
+            f"Synchronisation ciblée : {serveur_cible} "
+            f"(bot présent dans le cache du serveur : {serveur_connecte})"
+        )
         print(f"Synchro INSTANTANÉE réussie : {len(syncro)} commandes sur ton serveur.")
     except discord.HTTPException as error:
         print(f"Erreur de synchro: {error}")
@@ -113,6 +119,14 @@ async def on_ready() -> None:
 @bot.tree.error
 async def on_app_command_error(interaction: discord.Interaction, error: app_commands.AppCommandError) -> None:
     if isinstance(error, app_commands.CommandNotFound):
+        data = interaction.data or {}
+        print(
+            "Commande slash inconnue : "
+            f"nom={data.get('name', '<inconnu>')}, "
+            f"id={data.get('id', '<inconnu>')}, "
+            f"serveur={interaction.guild_id}, "
+            f"serveur_configuré={MY_GUILD.id if MY_GUILD else 'global'}"
+        )
         message = (
             "Commande pas encore reconnue par le bot après la synchro. "
             "Redémarre le bot, recharge Discord avec Ctrl+R, puis retape la commande."

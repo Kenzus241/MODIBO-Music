@@ -34,10 +34,10 @@ def get_elapsed_seconds(musique: dict) -> int:
 def build_progress_bar(elapsed: int, duration: int, length: int = 18) -> str:
     """Construit la barre de progression textuelle."""
     if duration <= 0:
-        return "🔘" + "━" * (length - 1)
+        return "⚪" + "━" * (length - 1)
     ratio = min(max(elapsed / duration, 0.0), 1.0)
     pos = min(int(ratio * (length - 1)), length - 1)
-    return "━" * pos + "🔘" + "━" * (length - 1 - pos)
+    return "━" * pos + "⚪" + "━" * (length - 1 - pos)
 
 
 def can_send_embeds(channel, guild) -> bool:
@@ -134,15 +134,14 @@ def build_now_playing_container(musique: dict, guild_id: int, is_paused: bool = 
     loop_status = "On 🔁" if state.loop_enabled else "Off"
     likes_count = len(musique.get('likes', set()))
 
-    status_title = "⏸️ En pause" if is_paused else "Now playing"
-    accent = discord.Color.orange() if is_paused else HUD_COLOR
+    status_title = "⏸ En pause" if is_paused else "Now playing"
 
     track_url = musique.get('webpage_url') or musique['url']
     progress_line = f"`{format_duration(elapsed)}` {build_progress_bar(elapsed, duree)} `{format_duration(duree)}`"
 
     footer_parts = [f"Volume : {state.volume}%", f"Boucle : {loop_status}"]
     if likes_count:
-        footer_parts.append(f"❤️ {likes_count}")
+        footer_parts.append(f"❤︎ {likes_count}")
 
     text = (
         f"**{status_title}**\n"
@@ -160,14 +159,13 @@ def build_now_playing_container(musique: dict, guild_id: int, is_paused: bool = 
     else:
         body = discord.ui.TextDisplay(text)
 
-    return discord.ui.Container(body, accent_colour=accent)
+    return discord.ui.Container(body)
 
 
 def build_queue_container(guild_id: int) -> discord.ui.Container:
     """Construit le second conteneur affichant la file d'attente."""
     return discord.ui.Container(
         discord.ui.TextDisplay(build_queue_text(guild_id)),
-        accent_colour=HUD_COLOR,
     )
 
 
@@ -178,26 +176,26 @@ class MusicControlView(discord.ui.LayoutView):
         super().__init__(timeout=None)
         self.bot = bot_instance
 
-        self.play_pause_button = self._make_button("Pause", discord.ButtonStyle.secondary, "⏸️", "music_control:pause_resume", self.play_pause_callback)
-        self.skip_button = self._make_button("Skip", discord.ButtonStyle.secondary, "⏭️", "music_control:skip", self.skip_callback)
-        self.stop_button = self._make_button("Stop", discord.ButtonStyle.danger, "⏹️", "music_control:stop", self.stop_callback)
-        self.like_button = self._make_button("Like", discord.ButtonStyle.secondary, "❤️", "music_control:like", self.like_callback)
-        self.loop_button = self._make_button("Boucle : Off", discord.ButtonStyle.secondary, "🔁", "music_control:loop", self.loop_callback)
+        self.play_pause_button = self._make_button("Pause", discord.ButtonStyle.secondary, None, "music_control:pause_resume", self.play_pause_callback)
+        self.skip_button = self._make_button("Skip", discord.ButtonStyle.secondary, None, "music_control:skip", self.skip_callback)
+        self.stop_button = self._make_button("Stop", discord.ButtonStyle.danger, None, "music_control:stop", self.stop_callback)
+        self.like_button = self._make_button("Like", discord.ButtonStyle.secondary, None, "music_control:like", self.like_callback)
+        self.loop_button = self._make_button("Boucle : Off", discord.ButtonStyle.secondary, None, "music_control:loop", self.loop_callback)
         self.volume_down_button = self._make_button("Vol -", discord.ButtonStyle.secondary, "🔉", "music_control:vol_down", self.volume_down_callback)
         self.volume_up_button = self._make_button("Vol +", discord.ButtonStyle.secondary, "🔊", "music_control:vol_up", self.volume_up_callback)
-        self.queue_button = self._make_button("File", discord.ButtonStyle.secondary, "📜", "music_control:queue", self.queue_callback)
+        self.queue_button = self._make_button("File", discord.ButtonStyle.secondary, "📃", "music_control:queue", self.queue_callback)
 
         self._rebuild_layout(guild_id, is_paused, stopped=stopped)
 
     @staticmethod
-    def _make_button(label: str, style: discord.ButtonStyle, emoji: str, custom_id: str, callback) -> discord.ui.Button:
+    def _make_button(label: str, style: discord.ButtonStyle, emoji: str | None, custom_id: str, callback) -> discord.ui.Button:
         btn = discord.ui.Button(label=label, style=style, emoji=emoji, custom_id=custom_id)
         btn.callback = callback
         return btn
 
     def _sync_button_states(self, guild_id: int | None, is_paused: bool, stopped: bool = False) -> None:
         self.play_pause_button.label = "Reprendre" if is_paused else "Pause"
-        self.play_pause_button.emoji = "▶️" if is_paused else "⏸️"
+        self.play_pause_button.emoji = None
         self.play_pause_button.style = discord.ButtonStyle.green if is_paused else discord.ButtonStyle.secondary
 
         loop_enabled = bool(guild_id and get_guild_state(guild_id).loop_enabled)
@@ -224,9 +222,8 @@ class MusicControlView(discord.ui.LayoutView):
             self.add_item(
                 discord.ui.Container(
                     discord.ui.TextDisplay(
-                        "**⏹️ Lecture arrêtée**\nLe bot a quitté le salon vocal et la file d'attente a été vidée."
+                        "**⏹ Lecture arrêtée**\nLe bot a quitté le salon vocal et la file d'attente a été vidée."
                     ),
-                    accent_colour=discord.Color.red(),
                 )
             )
         else:
@@ -237,8 +234,7 @@ class MusicControlView(discord.ui.LayoutView):
             else:
                 self.add_item(
                     discord.ui.Container(
-                        discord.ui.TextDisplay("**🎵 Lecteur**\nAucune musique en cours."),
-                        accent_colour=HUD_COLOR,
+                        discord.ui.TextDisplay("** Lecteur**\nAucune musique en cours."),
                     )
                 )
 
@@ -285,7 +281,7 @@ class MusicControlView(discord.ui.LayoutView):
             if guild_id:
                 get_guild_state(guild_id).skip_requested = True
             vc.stop()
-            await interaction.response.send_message("⏭️ Musique passée !", ephemeral=True)
+            await interaction.response.send_message("⏭ Musique passée !", ephemeral=True)
         else:
             await interaction.response.send_message("Rien à passer.", ephemeral=True)
 
@@ -307,7 +303,7 @@ class MusicControlView(discord.ui.LayoutView):
         guild_id = interaction.guild.id if interaction.guild else None
         musique = get_guild_state(guild_id).current_track if guild_id else None
         if not musique:
-            return await interaction.response.send_message("❤️ Titre liké !", ephemeral=True)
+            return await interaction.response.send_message("❤︎ Titre liké !", ephemeral=True)
 
         likes = musique.setdefault('likes', set())
         if interaction.user.id in likes:
